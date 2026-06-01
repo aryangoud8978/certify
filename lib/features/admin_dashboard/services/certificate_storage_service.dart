@@ -13,7 +13,7 @@ class CertificateStorageService {
     required String fileName,
   }) async {
     final path =
-        'certificates/${DateTime.now().millisecondsSinceEpoch}_$fileName';
+        '${DateTime.now().millisecondsSinceEpoch}_$fileName';
 
     await _supabase.storage
         .from('certificates')
@@ -25,10 +25,8 @@ class CertificateStorageService {
       ),
     );
 
-    final publicUrl = _supabase.storage
+    return _supabase.storage
         .from('certificates')
         .getPublicUrl(path);
-
-    return publicUrl;
   }
 }
