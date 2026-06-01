@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +17,9 @@ class SplashController {
   }
 
   Future<void> openNextScreen(BuildContext context) async {
-    await Future<void>.delayed(const Duration(milliseconds: 1800));
+    await Future<void>.delayed(
+      const Duration(milliseconds: 1800),
+    );
 
     if (!context.mounted) {
       return;
@@ -24,13 +27,50 @@ class SplashController {
 
     final currentUser = FirebaseAuth.instance.currentUser;
 
-    if (currentUser != null) {
+    if (currentUser == null) {
       Navigator.of(
         context,
-      ).pushReplacementNamed(AppRoutes.studentDashboard);
+      ).pushReplacementNamed(
+        AppRoutes.onboarding,
+      );
       return;
     }
 
-    Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+    try {
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUser.uid)
+          .get();
+
+      final role = userDoc.data()?['role'];
+
+      if (!context.mounted) {
+        return;
+      }
+
+      if (role == 'admin') {
+        Navigator.of(
+          context,
+        ).pushReplacementNamed(
+          AppRoutes.adminDashboard,
+        );
+      } else {
+        Navigator.of(
+          context,
+        ).pushReplacementNamed(
+          AppRoutes.studentDashboard,
+        );
+      }
+    } catch (e) {
+      if (!context.mounted) {
+        return;
+      }
+
+      Navigator.of(
+        context,
+      ).pushReplacementNamed(
+        AppRoutes.onboarding,
+      );
+    }
   }
 }

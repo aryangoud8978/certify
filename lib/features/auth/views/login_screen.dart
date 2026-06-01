@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../app/app_routes.dart';
 import '../controllers/login_controller.dart';
@@ -47,10 +48,38 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    Navigator.pushReplacementNamed(
-      context,
-      AppRoutes.studentDashboard,
-    );
+    try {
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      final role = userDoc.data()?['role'];
+
+      if (!mounted) return;
+
+      if (role == 'admin') {
+        Navigator.pushReplacementNamed(
+          context,
+          AppRoutes.adminDashboard,
+        );
+      } else {
+        Navigator.pushReplacementNamed(
+          context,
+          AppRoutes.studentDashboard,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Failed to load user profile: $e',
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _loginWithGoogle() async {
@@ -97,13 +126,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _controller.passwordController,
                           label: 'Password',
                           hintText: 'Enter password',
-                          obscureText: !_controller.isPasswordVisible,
+                          obscureText:
+                          !_controller.isPasswordVisible,
                           textInputAction: TextInputAction.done,
                           prefixIcon: Icons.lock_outline,
-                          validator: _controller.validatePassword,
+                          validator:
+                          _controller.validatePassword,
                           suffixIcon: IconButton(
-                            onPressed:
-                            _controller.togglePasswordVisibility,
+                            onPressed: _controller
+                                .togglePasswordVisibility,
                             icon: Icon(
                               _controller.isPasswordVisible
                                   ? Icons.visibility_off_outlined
@@ -118,18 +149,22 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () {},
-                      child: const Text('Forgot password?'),
+                      child: const Text(
+                        'Forgot password?',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   FilledButton(
-                    onPressed:
-                    _controller.isLoading ? null : _loginWithEmail,
+                    onPressed: _controller.isLoading
+                        ? null
+                        : _loginWithEmail,
                     child: _controller.isLoading
                         ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(
+                      child:
+                      CircularProgressIndicator(
                         strokeWidth: 2.5,
                       ),
                     )
@@ -142,13 +177,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 24),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment:
+                    MainAxisAlignment.center,
                     children: [
                       const Text('New to Certify?'),
                       TextButton(
-                        onPressed: () =>
-                            _controller.openRegister(context),
-                        child: const Text('Create account'),
+                        onPressed: () => _controller
+                            .openRegister(context),
+                        child: const Text(
+                          'Create account',
+                        ),
                       ),
                     ],
                   ),
@@ -176,7 +214,8 @@ class _LoginHeader extends StatelessWidget {
           height: 64,
           decoration: BoxDecoration(
             color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius:
+            BorderRadius.circular(16),
           ),
           child: const Icon(
             Icons.verified_outlined,
@@ -187,7 +226,8 @@ class _LoginHeader extends StatelessWidget {
         const SizedBox(height: 18),
         Text(
           'Welcome Back',
-          style: theme.textTheme.headlineSmall?.copyWith(
+          style:
+          theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),

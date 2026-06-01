@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'admin_home_tab.dart';
+import 'admin_profile_tab.dart';
+import 'upload_certificate_tab.dart';
+
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
 
@@ -12,25 +16,10 @@ class _AdminDashboardScreenState
     extends State<AdminDashboardScreen> {
   int selectedIndex = 0;
 
-  final pages = const [
-    Center(
-      child: Text(
-        'Admin Home',
-        style: TextStyle(fontSize: 24),
-      ),
-    ),
-    Center(
-      child: Text(
-        'Upload Certificate',
-        style: TextStyle(fontSize: 24),
-      ),
-    ),
-    Center(
-      child: Text(
-        'Admin Profile',
-        style: TextStyle(fontSize: 24),
-      ),
-    ),
+  final List<Widget> pages = const [
+    AdminHomeTab(),
+    UploadCertificateTab(),
+    AdminProfileTab(),
   ];
 
   @override
@@ -39,22 +28,25 @@ class _AdminDashboardScreenState
       body: pages[selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
+        onDestinationSelected: (value) {
           setState(() {
-            selectedIndex = index;
+            selectedIndex = value;
           });
         },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
             label: 'Home',
           ),
           NavigationDestination(
             icon: Icon(Icons.upload_file_outlined),
+            selectedIcon: Icon(Icons.upload_file),
             label: 'Upload',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
             label: 'Profile',
           ),
         ],
